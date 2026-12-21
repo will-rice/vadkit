@@ -54,7 +54,11 @@
         "noUnsafeReturn": "error",
         "useStrictBooleanExpressions": "error",
         "useDisposables": "error",
-        "useExplicitType": "error"
+        "useExplicitType": "error",
+        "noUnsafeMemberAccess": "error",
+        "noUselessTypeAssertion": "error",
+        "noRedundantTypeConstituents": "error",
+        "noUselessAwait": "error"
       },
       "style": {
         "noNonNullAssertion": "error",
@@ -69,7 +73,8 @@
         "useReadonlyClassProperties": "error",
         "useNamingConvention": "error",
         "noMagicNumbers": "error",
-        "useBlockStatements": "error"
+        "useBlockStatements": "error",
+        "useThrowOnlyError": "error"
       },
       "suspicious": {
         "noUnnecessaryConditions": "error",
@@ -80,13 +85,16 @@
         "noEmptyBlockStatements": "error",
         "noDeprecatedImports": "error",
         "noDuplicateDependencies": "error",
-        "useArraySortCompare": "error"
+        "useArraySortCompare": "error",
+        "noTsIgnore": "error",
+        "noForIn": "error"
       },
       "complexity": {
         "noUselessUndefined": "error",
         "useArrayFind": "error",
         "noForEach": "error",
-        "noExcessiveCognitiveComplexity": "error"
+        "noExcessiveCognitiveComplexity": "error",
+        "noUnnecessaryTemplateExpression": "error"
       },
       "correctness": {
         "noUnusedVariables": "error",
