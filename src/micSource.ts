@@ -58,10 +58,12 @@ export function micSource(options: MicSourceOptions = {}): AudioSource {
   let stopping: Promise<void> | null = null;
 
   async function release(): Promise<void> {
-    mediaStream?.getTracks().forEach((track) => {
+    for (const track of mediaStream?.getTracks() ?? []) {
       track.stop();
-    });
-    if (context !== null && context.state !== "closed") await context.close();
+    }
+    if (context !== null && context.state !== "closed") {
+      await context.close();
+    }
     context = null;
     mediaStream = null;
     port = null;
@@ -96,7 +98,9 @@ export function micSource(options: MicSourceOptions = {}): AudioSource {
           onChunk(event.data);
         };
         context.createMediaStreamSource(mediaStream).connect(recorder);
-        if (context.state !== "running") await context.resume();
+        if (context.state !== "running") {
+          await context.resume();
+        }
         if (context.state !== "running") {
           throw new Error("AudioContext is not running — start the microphone from a user gesture");
         }

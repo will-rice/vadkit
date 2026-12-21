@@ -1,11 +1,11 @@
-export { DEFAULT_VAD_OPTIONS } from "#engine/segmenter.ts";
 export type { VadEvent, VadFrame, VadOptions } from "#engine/segmenter.ts";
-export { createVad, VadSession } from "#engine/session.ts";
+export { DEFAULT_VAD_OPTIONS } from "#engine/segmenter.ts";
 export type { AudioSource, Utterance, VadSessionCallbacks } from "#engine/session.ts";
+export { createVad, VadSession } from "#engine/session.ts";
 export { VadStream } from "#engine/vadStream.ts";
-export { micSource } from "#micSource.ts";
 export type { MicSourceOptions } from "#micSource.ts";
+export { micSource } from "#micSource.ts";
 export { teeSource } from "#teeSource.ts";
-export { SAMPLE_RATE } from "#types.ts";
 export type { ProviderFactory, VadProvider } from "#types.ts";
+export { SAMPLE_RATE } from "#types.ts";
 export { encodeWav } from "#wav.ts";

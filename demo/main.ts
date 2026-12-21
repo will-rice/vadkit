@@ -1,5 +1,5 @@
+import type { ProviderFactory, Utterance, VadFrame, VadSession } from "#index.ts";
 import { createVad, micSource, teeSource } from "#index.ts";
-import type { Utterance, VadFrame } from "#index.ts";
 import { fireRedVad } from "#providers/fireredvad.ts";
 import { fsmnVad } from "#providers/fsmn.ts";
 import { sileroVad } from "#providers/silero.ts";
@@ -10,11 +10,20 @@ import fsmnModelUrl from "../models/fsmn_vad_e2e.onnx?url";
 import sileroModelUrl from "../models/silero_vad.onnx?url";
 
 const HISTORY_SEC = 8;
+const DASH_LENGTH = 6;
+const MIC_SAMPLE_RATE = 16000;
 const DEFAULT_THRESHOLD = 0.4;
 
 // FSMN-VAD sits near 0.5 on non-speech where the others fall to their floor;
 // FunASR reads it against 0.6, so it gets its own threshold here.
-const PROVIDERS = [
+interface ProviderEntry {
+  label: string;
+  frameSec: number;
+  speechThreshold: number;
+  factory: ProviderFactory;
+}
+
+const PROVIDERS: ProviderEntry[] = [
   {
     label: "FireRedVAD (10 ms)",
     frameSec: 0.01,
@@ -59,7 +68,9 @@ const frameCounts: Record<string, number> = {};
 
 function mustQuery<T extends Element>(root: ParentNode, selector: string, type: new () => T): T {
   const element = root.querySelector(selector);
-  if (!(element instanceof type)) throw new Error(`missing element ${selector}`);
+  if (!(element instanceof type)) {
+    throw new Error(`missing element ${selector}`);
+  }
   return element;
 }
 
@@ -84,7 +95,9 @@ function makePanel(name: string, frameSec: number, speechThreshold: number): voi
 
 function draw(panel: Panel): void {
   const ctx = panel.canvas.getContext("2d");
-  if (ctx === null) return;
+  if (ctx === null) {
+    return;
+  }
   const { width, height } = panel.canvas;
   const frames = panel.history.slice(-panel.maxFrames);
   const x = (i: number): number => (i / panel.maxFrames) * width;
@@ -97,7 +110,7 @@ function draw(panel: Panel): void {
     }
   }
   ctx.strokeStyle = "#5a5f6a";
-  ctx.setLineDash([6, 6]);
+  ctx.setLineDash([DASH_LENGTH, DASH_LENGTH]);
   ctx.beginPath();
   ctx.moveTo(0, y(panel.speechThreshold));
   ctx.lineTo(width, y(panel.speechThreshold));
@@ -108,8 +121,11 @@ function draw(panel: Panel): void {
   ctx.beginPath();
   for (let i = 0; i < frames.length; i++) {
     const py = y(frames[i]?.smoothedProbability ?? 0);
-    if (i === 0) ctx.moveTo(x(i), py);
-    else ctx.lineTo(x(i), py);
+    if (i === 0) {
+      ctx.moveTo(x(i), py);
+    } else {
+      ctx.lineTo(x(i), py);
+    }
   }
   ctx.stroke();
 }
@@ -119,19 +135,23 @@ function callbacksFor(name: string): {
   onSpeechEnd: (utterance: Utterance) => void;
 } {
   return {
-    onFrame: (frame): void => {
+    onFrame: (frame: VadFrame): void => {
       frameCounts[name] = (frameCounts[name] ?? 0) + 1;
       const panel = panels.get(name);
-      if (panel === undefined) return;
+      if (panel === undefined) {
+        return;
+      }
       panel.history.push(frame);
       panel.status.textContent = frame.isSpeech ? "speech" : "silence";
       panel.status.classList.toggle("speech", frame.isSpeech);
       draw(panel);
     },
-    onSpeechEnd: (utterance): void => {
+    onSpeechEnd: (utterance: Utterance): void => {
       const panel = panels.get(name);
-      if (panel === undefined) return;
-      const dur = utterance.audio.length / 16000;
+      if (panel === undefined) {
+        return;
+      }
+      const dur = utterance.audio.length / MIC_SAMPLE_RATE;
       panel.segments.push(
         `${utterance.startTime.toFixed(2)}–${utterance.endTime.toFixed(2)} (${dur.toFixed(2)}s audio)`,
       );
@@ -140,7 +160,7 @@ function callbacksFor(name: string): {
   };
 }
 
-const sessions = await Promise.all(
+const sessions: VadSession[] = await Promise.all(
   PROVIDERS.map(({ label, factory, speechThreshold }) =>
     createVad(factory, { speechThreshold, ...callbacksFor(label) }),
   ),
@@ -153,35 +173,49 @@ info.textContent = "Models loaded. Audio never leaves this page.";
 toggle.disabled = false;
 let running = false;
 
+async function stopAll(): Promise<void> {
+  // The mic stops once every session has released its tee.
+  for (const session of sessions) {
+    await session.stop();
+  }
+}
+
+async function startAll(): Promise<void> {
+  const tees = teeSource(micSource(), sessions.length);
+  // The mic opens on the last start, once every tee has a consumer.
+  for (const [i, session] of sessions.entries()) {
+    const tee = tees[i];
+    if (tee === undefined) {
+      throw new Error("teeSource returned too few");
+    }
+    await session.start(tee);
+  }
+}
+
+async function toggleMic(): Promise<void> {
+  if (running) {
+    running = false;
+    toggle.textContent = "Start microphone";
+    await stopAll();
+    return;
+  }
+  toggle.disabled = true;
+  try {
+    await startAll();
+    running = true;
+    toggle.textContent = "Stop microphone";
+  } catch (error) {
+    // A failed start (e.g. microphone denied) must not leave the earlier
+    // sessions started, or the next click could never start them again.
+    await stopAll();
+    throw error;
+  } finally {
+    toggle.disabled = false;
+  }
+}
+
 toggle.onclick = (): void => {
-  void (async (): Promise<void> => {
-    if (running) {
-      running = false;
-      toggle.textContent = "Start microphone";
-      // The mic stops once every session has released its tee.
-      for (const session of sessions) await session.stop();
-      return;
-    }
-    toggle.disabled = true;
-    try {
-      const tees = teeSource(micSource(), sessions.length);
-      // The mic opens on the last start, once every tee has a consumer.
-      for (const [i, session] of sessions.entries()) {
-        const tee = tees[i];
-        if (tee === undefined) throw new Error("teeSource returned too few");
-        await session.start(tee);
-      }
-      running = true;
-      toggle.textContent = "Stop microphone";
-    } catch (error) {
-      // A failed start (e.g. microphone denied) must not leave the earlier
-      // sessions started, or the next click could never start them again.
-      for (const session of sessions) await session.stop();
-      throw error;
-    } finally {
-      toggle.disabled = false;
-    }
-  })();
+  void toggleMic();
 };
 
 // Seam for driving the demo without a microphone (e.g. an AudioBufferSource

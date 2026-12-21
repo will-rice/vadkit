@@ -1,8 +1,8 @@
 import * as ort from "onnxruntime-web";
 
 import { createSession, runInference } from "#providers/session.ts";
-import { SAMPLE_RATE } from "#types.ts";
 import type { ProviderFactory, VadProvider } from "#types.ts";
+import { SAMPLE_RATE } from "#types.ts";
 
 const WINDOW = 400;
 const HOP = 160;
@@ -40,6 +40,7 @@ class FireRedProvider implements VadProvider {
   async process(samples: Float32Array): Promise<Float32Array> {
     const outputs = await runInference(this.session, {
       pcm: new ort.Tensor("float32", samples, [1, samples.length]),
+      // biome-ignore lint/style/useNamingConvention: ONNX model input name
       caches_packed: this.caches,
     });
     const caches = outputs.new_caches_packed;

@@ -1,15 +1,15 @@
 import { AudioRingBuffer } from "#engine/ringBuffer.ts";
-import { DEFAULT_VAD_OPTIONS } from "#engine/segmenter.ts";
 import type { VadFrame, VadOptions } from "#engine/segmenter.ts";
+import { DEFAULT_VAD_OPTIONS } from "#engine/segmenter.ts";
 import { SerialQueue } from "#engine/serialQueue.ts";
 import { VadStream } from "#engine/vadStream.ts";
-import { SAMPLE_RATE } from "#types.ts";
 import type { ProviderFactory } from "#types.ts";
+import { SAMPLE_RATE } from "#types.ts";
 
 // Each serialized write/dispatch step advances the ring by at most this many
 // samples, so events always slice audio the ring still retains — the ring's
 // capacity slack is sized for it in the constructor below.
-const MAX_WRITE_SAMPLES = SAMPLE_RATE;
+const MAX_WRITE_SAMPLES: number = SAMPLE_RATE;
 
 /** A push source of 16 kHz PCM chunks (e.g. a microphone). */
 export interface AudioSource {
@@ -65,7 +65,9 @@ export class VadSession {
 
   /** Capture from a source until stop(). */
   async start(source: AudioSource): Promise<void> {
-    if (this.source !== null) throw new Error("session already started");
+    if (this.source !== null) {
+      throw new Error("session already started");
+    }
     this.source = source;
     try {
       await source.start((pcm) => {
@@ -103,7 +105,9 @@ export class VadSession {
     return this.queue.run(async () => {
       let utterance: Utterance | null = null;
       for (const event of await this.stream.flush()) {
-        if (event.type === "speech_end") utterance = this.emitSpeechEnd(event);
+        if (event.type === "speech_end") {
+          utterance = this.emitSpeechEnd(event);
+        }
       }
       return utterance;
     });
@@ -111,7 +115,9 @@ export class VadSession {
 
   /** Stop and flush, then release the provider. Unusable afterwards; repeat calls are no-ops. */
   async dispose(): Promise<void> {
-    if (this.stream.disposed) return;
+    if (this.stream.disposed) {
+      return;
+    }
     try {
       await this.stop();
     } finally {
@@ -139,27 +145,35 @@ export class VadSession {
       this.ring.write(part);
       for (const frame of await this.stream.processChunk(part)) {
         frames.push(frame);
-        try {
-          this.callbacks.onFrame?.(frame);
-        } catch (error) {
-          callbackErrors.push(error);
-        }
-        for (const event of frame.events) {
-          try {
-            if (event.type === "speech_start") {
-              this.callbacks.onSpeechStart?.(event.time);
-            } else {
-              this.emitSpeechEnd(event);
-            }
-          } catch (error) {
-            callbackErrors.push(error);
-          }
-        }
+        this.dispatchFrame(frame, callbackErrors);
       }
     }
-    if (callbackErrors.length === 1) throw callbackErrors[0];
-    if (callbackErrors.length > 1) throw new AggregateError(callbackErrors, "callbacks threw");
+    if (callbackErrors.length === 1) {
+      throw callbackErrors[0];
+    }
+    if (callbackErrors.length > 1) {
+      throw new AggregateError(callbackErrors, "callbacks threw");
+    }
     return frames;
+  }
+
+  private dispatchFrame(frame: VadFrame, callbackErrors: unknown[]): void {
+    try {
+      this.callbacks.onFrame?.(frame);
+    } catch (error) {
+      callbackErrors.push(error);
+    }
+    for (const event of frame.events) {
+      try {
+        if (event.type === "speech_start") {
+          this.callbacks.onSpeechStart?.(event.time);
+        } else {
+          this.emitSpeechEnd(event);
+        }
+      } catch (error) {
+        callbackErrors.push(error);
+      }
+    }
   }
 
   private emitSpeechEnd(event: { time: number; startTime: number }): Utterance {

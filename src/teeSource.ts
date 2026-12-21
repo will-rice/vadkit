@@ -14,13 +14,19 @@ export function teeSource(source: AudioSource, count: number): AudioSource[] {
   let running = false;
   return Array.from({ length: count }, (_, id) => ({
     async start(onChunk: (pcm: Float32Array) => void): Promise<void> {
-      if (listeners.has(id)) throw new Error("tee already started");
+      if (listeners.has(id)) {
+        throw new Error("tee already started");
+      }
       listeners.set(id, onChunk);
-      if (listeners.size < count || running) return;
+      if (listeners.size < count || running) {
+        return;
+      }
       running = true;
       try {
         await source.start((pcm) => {
-          for (const listener of listeners.values()) listener(pcm);
+          for (const listener of listeners.values()) {
+            listener(pcm);
+          }
         });
       } catch (error) {
         running = false;
@@ -30,7 +36,9 @@ export function teeSource(source: AudioSource, count: number): AudioSource[] {
     },
     async stop(): Promise<void> {
       listeners.delete(id);
-      if (listeners.size > 0 || !running) return;
+      if (listeners.size > 0 || !running) {
+        return;
+      }
       running = false;
       await source.stop();
     },

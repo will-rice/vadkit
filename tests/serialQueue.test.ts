@@ -2,11 +2,13 @@ import { expect, test } from "vite-plus/test";
 
 import { SerialQueue } from "#engine/serialQueue.ts";
 
+const SLOW_TASK_MS = 20;
+
 test("tasks run in submission order even when an earlier one resolves later", async () => {
   const queue = new SerialQueue();
   const order: number[] = [];
   const slow = queue.run(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    await new Promise((resolve) => setTimeout(resolve, SLOW_TASK_MS));
     order.push(1);
   });
   const fast = queue.run(() => {

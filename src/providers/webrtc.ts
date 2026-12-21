@@ -1,7 +1,16 @@
-import createFvadModule from "#providers/libfvad/fvad.js";
 import type { FvadModule } from "#providers/libfvad/fvad.js";
-import { SAMPLE_RATE } from "#types.ts";
+import createFvadModule from "#providers/libfvad/fvad.js";
 import type { ProviderFactory, VadProvider } from "#types.ts";
+import { SAMPLE_RATE } from "#types.ts";
+
+// biome-ignore lint/style/noMagicNumbers: the enumerated option values
+const AGGRESSIVENESS_MODES: readonly number[] = [0, 1, 2, 3];
+// biome-ignore lint/style/noMagicNumbers: the enumerated option values
+const FRAME_MS_OPTIONS: readonly number[] = [10, 20, 30];
+const MS_PER_SEC = 1000;
+const INT16_MIN = -32768;
+const INT16_MAX = 32767;
+const INT16_SCALE = 32768;
 
 export interface WebrtcVadOptions {
   /** WebRTC VAD mode: 0 = most permissive ... 3 = most aggressive. Default 0. */
@@ -21,15 +30,15 @@ export interface WebrtcVadOptions {
 export function webrtcVad(options: WebrtcVadOptions = {}): ProviderFactory {
   const aggressiveness = options.aggressiveness ?? 0;
   const frameMs = options.frameMs ?? 10;
-  if (![0, 1, 2, 3].includes(aggressiveness)) {
+  if (!AGGRESSIVENESS_MODES.includes(aggressiveness)) {
     throw new Error(`aggressiveness must be 0, 1, 2 or 3, got ${String(aggressiveness)}`);
   }
-  if (![10, 20, 30].includes(frameMs)) {
+  if (!FRAME_MS_OPTIONS.includes(frameMs)) {
     throw new Error(`frameMs must be 10, 20 or 30, got ${String(frameMs)}`);
   }
   return async (): Promise<VadProvider> => {
     const module = await createFvadModule();
-    return new WebrtcProvider(module, aggressiveness, (SAMPLE_RATE * frameMs) / 1000);
+    return new WebrtcProvider(module, aggressiveness, (SAMPLE_RATE * frameMs) / MS_PER_SEC);
   };
 }
 
@@ -66,15 +75,17 @@ class WebrtcProvider implements VadProvider {
       const frame = samples.subarray(w * this.windowSamples, (w + 1) * this.windowSamples);
       let cursor = heapOffset;
       for (const sample of frame) {
-        const scaled = Math.round(sample * 32768);
-        this.module.HEAP16[cursor++] = Math.max(-32768, Math.min(32767, scaled));
+        const scaled = Math.round(sample * INT16_SCALE);
+        this.module.HEAP16[cursor++] = Math.max(INT16_MIN, Math.min(INT16_MAX, scaled));
       }
       const decision = this.module._fvad_process(
         this.instance,
         this.frameBuffer,
         this.windowSamples,
       );
-      if (decision < 0) throw new Error("fvad_process rejected the frame");
+      if (decision < 0) {
+        throw new Error("fvad_process rejected the frame");
+      }
       probs[w] = decision;
     }
     return Promise.resolve(probs);

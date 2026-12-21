@@ -1,15 +1,17 @@
 import * as ort from "onnxruntime-web";
 
 import { createSession, runInference } from "#providers/session.ts";
-import { SAMPLE_RATE } from "#types.ts";
 import type { ProviderFactory, VadProvider } from "#types.ts";
+import { SAMPLE_RATE } from "#types.ts";
 
 // One output frame stacks 5 consecutive 25 ms fbank frames (LFR m=5, n=1),
 // so a frame needs its own 400 samples plus 4 hops of following context.
 const WINDOW = 1040;
 const HOP = 160;
 const CACHE_COUNT = 4; // one per FSMN layer
-const CACHE_DIMS = [1, 128, 19, 1]; // proj_dim 128, lorder - 1 = 19
+const PROJ_DIM = 128;
+const LORDER_MINUS_1 = 19;
+const CACHE_DIMS: number[] = [1, PROJ_DIM, LORDER_MINUS_1, 1];
 
 export interface FsmnVadOptions {
   /** Model URL or bytes; defaults to the bundled model resolved via import.meta.url. */
@@ -50,11 +52,15 @@ class FsmnProvider implements VadProvider {
       ...this.caches,
     });
     const probs = outputs.probs;
-    if (probs === undefined) throw new Error("model did not return probs");
+    if (probs === undefined) {
+      throw new Error("model did not return probs");
+    }
     const caches: Record<string, ort.Tensor> = {};
     for (let i = 0; i < CACHE_COUNT; i++) {
       const cache = outputs[`out_cache${i}`];
-      if (cache === undefined) throw new Error(`model did not return out_cache${i}`);
+      if (cache === undefined) {
+        throw new Error(`model did not return out_cache${i}`);
+      }
       caches[`in_cache${i}`] = cache;
     }
     this.caches = caches;

@@ -2,13 +2,23 @@ import { expect, test } from "vite-plus/test";
 
 import { micSource } from "#micSource.ts";
 
-function waitFor(predicate: () => boolean, timeoutMs = 5000): Promise<void> {
+const DEFAULT_TIMEOUT_MS = 5000;
+const POLL_MS = 20;
+const MIN_CHUNKS = 3;
+const SETTLE_MS = 300;
+const UNSUPPORTED_RATE = 48000;
+
+function waitFor(predicate: () => boolean, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<void> {
   return new Promise((resolve, reject) => {
     const started = performance.now();
     const tick = (): void => {
-      if (predicate()) resolve();
-      else if (performance.now() - started > timeoutMs) reject(new Error("timed out"));
-      else setTimeout(tick, 20);
+      if (predicate()) {
+        resolve();
+      } else if (performance.now() - started > timeoutMs) {
+        reject(new Error("timed out"));
+      } else {
+        setTimeout(tick, POLL_MS);
+      }
     };
     tick();
   });
@@ -18,13 +28,13 @@ test("captures Float32Array chunks from the microphone and stop() ends delivery"
   const chunks: Float32Array[] = [];
   const source = micSource();
   await source.start((pcm) => chunks.push(pcm));
-  await waitFor(() => chunks.length >= 3);
+  await waitFor(() => chunks.length >= MIN_CHUNKS);
   expect(chunks[0]).toBeInstanceOf(Float32Array);
   expect(chunks.every((c) => c.length > 0)).toBe(true);
 
   await source.stop();
   const delivered = chunks.length;
-  await new Promise((resolve) => setTimeout(resolve, 300));
+  await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
   expect(chunks.length).toBe(delivered);
 });
 
@@ -42,7 +52,7 @@ test("start() rejects when the browser does not honor 16 kHz, instead of deliver
   const Native = AudioContext;
   class Fixed48k extends Native {
     constructor() {
-      super({ sampleRate: 48000 });
+      super({ sampleRate: UNSUPPORTED_RATE });
     }
   }
   globalThis.AudioContext = Fixed48k;
