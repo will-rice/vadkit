@@ -97,8 +97,10 @@ test("use after dispose rejects with a concise error", async () => {
 
 test("a missing option is rejected instead of silently disabling detection", () => {
   // A plain-JS caller constructing the stream directly with partial options.
-  const partial = { speechThreshold: STRICT_THRESHOLD } as unknown as VadOptions;
-  expect(() => new VadStream(fakeProvider(), partial)).toThrow(/smoothWindowSec must be a finite/);
+  // @ts-expect-error the remaining VadOptions are missing
+  expect(() => new VadStream(fakeProvider(), { speechThreshold: STRICT_THRESHOLD })).toThrow(
+    /smoothWindowSec must be a finite/,
+  );
 });
 
 test("a provider returning the wrong number of probabilities rejects", async () => {

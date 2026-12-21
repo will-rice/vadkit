@@ -84,10 +84,25 @@ export async function loadPcm(): Promise<Float32Array> {
   return readWav16kMono(await readBytes(new URL("./assets/hello_en.wav", import.meta.url)));
 }
 
-/** A parity fixture from tests/fixtures; the caller asserts its shape. */
-export async function loadFixture(name: string): Promise<unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+export function isNumberArray(value: unknown): value is number[] {
+  return Array.isArray(value) && value.every((item) => typeof item === "number");
+}
+
+/** A parity fixture from tests/fixtures, checked by the caller's shape guard. */
+export async function loadFixture<T>(
+  name: string,
+  isShape: (value: unknown) => value is T,
+): Promise<T> {
   const bytes = await readBytes(new URL(`./fixtures/${name}`, import.meta.url));
-  return JSON.parse(new TextDecoder().decode(bytes));
+  const fixture: unknown = JSON.parse(new TextDecoder().decode(bytes));
+  if (!isShape(fixture)) {
+    throw new Error(`fixture ${name} does not have the expected shape`);
+  }
+  return fixture;
 }
 
 /**

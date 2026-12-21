@@ -3,7 +3,7 @@ import { expect, test } from "vite-plus/test";
 import { createVad } from "#index.ts";
 import { fsmnVad } from "#providers/fsmn.ts";
 
-import { loadFixture, loadModel, loadPcm } from "./helpers.ts";
+import { isNumberArray, isRecord, loadFixture, loadModel, loadPcm } from "./helpers.ts";
 
 interface Fixture {
   wav: string;
@@ -11,6 +11,17 @@ interface Fixture {
   receptiveFieldFrames: number;
   probs: number[];
   paddedProbs: number[];
+}
+
+function isFixture(value: unknown): value is Fixture {
+  return (
+    isRecord(value) &&
+    typeof value.wav === "string" &&
+    typeof value.lfrLead === "number" &&
+    typeof value.receptiveFieldFrames === "number" &&
+    isNumberArray(value.probs) &&
+    isNumberArray(value.paddedProbs)
+  );
 }
 
 const CHUNK_SAMPLES = 512;
@@ -41,7 +52,7 @@ async function probabilities(): Promise<number[]> {
 }
 
 test("matches the FunASR FSMN-VAD pipeline frame by frame", async () => {
-  const fixture = (await loadFixture("fsmnvad.json")) as Fixture;
+  const fixture = await loadFixture("fsmnvad.json", isFixture);
   const probs = await probabilities();
 
   expect(probs.length).toBe(fixture.probs.length);
@@ -51,7 +62,7 @@ test("matches the FunASR FSMN-VAD pipeline frame by frame", async () => {
 });
 
 test("converges on FunASR's padded output past the DFSMN receptive field", async () => {
-  const fixture = (await loadFixture("fsmnvad.json")) as Fixture;
+  const fixture = await loadFixture("fsmnvad.json", isFixture);
   const probs = await probabilities();
 
   // FunASR's apply_lfr pads lfrLead frames at each end so its output keeps the

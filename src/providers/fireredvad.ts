@@ -1,6 +1,6 @@
 import * as ort from "onnxruntime-web";
 
-import { createSession, runInference } from "#providers/session.ts";
+import { createSession, float32Data, runInference } from "#providers/session.ts";
 import type { ProviderFactory, VadProvider } from "#types.ts";
 import { SAMPLE_RATE } from "#types.ts";
 
@@ -49,7 +49,7 @@ class FireRedProvider implements VadProvider {
       throw new Error("model did not return probs and new_caches_packed");
     }
     this.caches = caches;
-    return probs.data as Float32Array;
+    return float32Data(probs);
   }
 
   reset(): void {

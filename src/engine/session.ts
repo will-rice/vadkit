@@ -1,6 +1,6 @@
 import { AudioRingBuffer } from "#engine/ringBuffer.ts";
 import type { VadFrame, VadOptions } from "#engine/segmenter.ts";
-import { DEFAULT_VAD_OPTIONS } from "#engine/segmenter.ts";
+import { DEFAULT_VAD_OPTIONS, VAD_OPTION_KEYS } from "#engine/segmenter.ts";
 import { SerialQueue } from "#engine/serialQueue.ts";
 import { VadStream } from "#engine/vadStream.ts";
 import type { ProviderFactory } from "#types.ts";
@@ -198,9 +198,13 @@ export async function createVad(
   const { onFrame, onSpeechStart, onSpeechEnd, onError, ...opts } = options;
   // Drop explicitly-undefined overrides so they cannot clobber defaults
   // (plain-JS consumers get no exactOptionalPropertyTypes check).
-  const overrides = Object.fromEntries(
-    Object.entries<unknown>(opts).filter(([, value]) => value !== undefined),
-  ) as Partial<VadOptions>;
+  const overrides: Partial<VadOptions> = {};
+  for (const key of VAD_OPTION_KEYS) {
+    const value = opts[key];
+    if (value !== undefined) {
+      overrides[key] = value;
+    }
+  }
   const provider = await factory();
   let stream: VadStream;
   try {

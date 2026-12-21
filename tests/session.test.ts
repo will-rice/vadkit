@@ -1,5 +1,5 @@
 import { expect, test } from "vite-plus/test";
-import type { AudioSource, Utterance, VadOptions, VadSessionCallbacks } from "#index.ts";
+import type { AudioSource, Utterance } from "#index.ts";
 import { createVad } from "#index.ts";
 import type { VadProvider } from "#types.ts";
 import { SAMPLE_RATE } from "#types.ts";
@@ -147,13 +147,13 @@ test("explicitly-undefined options do not clobber defaults", async () => {
   const starts: number[] = [];
   // Simulate a plain-JS caller, for whom exactOptionalPropertyTypes does
   // not exist and undefined values reach the merge at runtime.
-  const jsCallerOptions = {
+  // @ts-expect-error explicit undefined is rejected by exactOptionalPropertyTypes
+  const vad = await createVad(() => Promise.resolve(fakeProvider()), {
     ...OPTS,
     speechThreshold: undefined,
     maxSpeechSec: undefined,
     onSpeechStart: (t: number): number => starts.push(t),
-  } as unknown as Partial<VadOptions> & VadSessionCallbacks;
-  const vad = await createVad(() => Promise.resolve(fakeProvider()), jsCallerOptions);
+  });
   await vad.processChunk(speechPcm());
   expect(starts).toHaveLength(1); // default threshold 0.5 applies
 });

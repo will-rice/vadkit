@@ -10,6 +10,18 @@ interface DemoSeam {
   frameCounts: Record<string, number>;
 }
 
+function demoSeam(): DemoSeam {
+  const seam: unknown = Reflect.get(window, "demo");
+  if (typeof seam !== "object" || seam === null || !("frameCounts" in seam)) {
+    throw new Error("demo seam missing");
+  }
+  const { frameCounts } = seam;
+  if (typeof frameCounts !== "object" || frameCounts === null) {
+    throw new Error("demo seam has no frameCounts");
+  }
+  return { frameCounts: Object.fromEntries(Object.entries(frameCounts)) };
+}
+
 function waitFor(predicate: () => boolean, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<void> {
   return new Promise((resolve, reject) => {
     const started = performance.now();
@@ -32,19 +44,23 @@ test("the demo runs every provider on one microphone and stops cleanly", async (
     <button id="toggle" disabled>Start microphone</button>
     <div id="panels"></div>`;
   await import("../../demo/main.ts"); // loads the models, enables the toggle
-  const toggle = document.getElementById("toggle") as HTMLButtonElement;
+  const toggle = document.getElementById("toggle");
+  if (!(toggle instanceof HTMLButtonElement)) {
+    throw new Error("missing toggle button");
+  }
   expect(toggle.disabled).toBe(false);
   expect(document.querySelectorAll(".provider")).toHaveLength(PROVIDER_COUNT);
 
-  const seam = (window as unknown as { demo: DemoSeam }).demo;
   toggle.click();
   await waitFor(
-    () => Object.values(seam.frameCounts).filter((n) => n >= MIN_FRAMES).length === PROVIDER_COUNT,
+    () =>
+      Object.values(demoSeam().frameCounts).filter((n) => n >= MIN_FRAMES).length ===
+      PROVIDER_COUNT,
   );
 
   toggle.click();
   await waitFor(() => toggle.textContent === "Start microphone");
-  const counts = { ...seam.frameCounts };
+  const counts = { ...demoSeam().frameCounts };
   await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
-  expect(seam.frameCounts).toEqual(counts); // nothing arrives after stop
+  expect(demoSeam().frameCounts).toEqual(counts); // nothing arrives after stop
 });

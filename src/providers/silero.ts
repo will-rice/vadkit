@@ -1,6 +1,6 @@
 import * as ort from "onnxruntime-web";
 
-import { createSession, runInference } from "#providers/session.ts";
+import { createSession, float32Data, runInference } from "#providers/session.ts";
 import type { ProviderFactory, VadProvider } from "#types.ts";
 import { SAMPLE_RATE } from "#types.ts";
 
@@ -60,7 +60,7 @@ class SileroProvider implements VadProvider {
       }
       this.state = stateN;
       this.context = window.slice(WINDOW - CONTEXT);
-      const value = (output.data as Float32Array)[0];
+      const value = float32Data(output)[0];
       if (value === undefined) {
         throw new Error("model returned an empty output tensor");
       }

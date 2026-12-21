@@ -3,7 +3,7 @@ import { expect, test } from "vite-plus/test";
 import { createVad } from "#index.ts";
 import { webrtcVad } from "#providers/webrtc.ts";
 
-import { loadFixture, loadPcm } from "./helpers.ts";
+import { isNumberArray, isRecord, loadFixture, loadPcm } from "./helpers.ts";
 
 const MAX_MODE = 3;
 const CHUNK_SAMPLES = 700;
@@ -12,15 +12,26 @@ const SAMPLES_20MS = 320;
 const FRAMES_20MS = 112;
 const FRAME_20MS_SEC = 0.02;
 const FRAME_PRECISION = 9;
-const MIN_FRAME_MS = 10;
 const INVALID_MODE = 4;
 const INVALID_FRAME_MS = 15;
 
-const fixture = (await loadFixture("webrtc.json")) as {
+interface Fixture {
   wav: string;
   frameMs: number;
   modes: Record<string, number[]>;
-};
+}
+
+function isFixture(value: unknown): value is Fixture {
+  return (
+    isRecord(value) &&
+    typeof value.wav === "string" &&
+    typeof value.frameMs === "number" &&
+    isRecord(value.modes) &&
+    Object.values(value.modes).every(isNumberArray)
+  );
+}
+
+const fixture: Fixture = await loadFixture("webrtc.json", isFixture);
 
 for (const mode of [0, 1, 2, MAX_MODE] as const) {
   test(`mode ${String(mode)} matches py-webrtcvad bit-exactly`, async () => {
@@ -90,10 +101,10 @@ test("dispose frees the wasm instance and frame buffer", async () => {
 
 test("unsupported aggressiveness or frameMs is rejected before any wasm allocation", () => {
   // Plain-JS callers get no type check on these unions.
-  expect(() => webrtcVad({ aggressiveness: INVALID_MODE as typeof MAX_MODE })).toThrow(
+  // @ts-expect-error 4 is not a valid aggressiveness
+  expect(() => webrtcVad({ aggressiveness: INVALID_MODE })).toThrow(
     /aggressiveness must be 0, 1, 2 or 3/,
   );
-  expect(() => webrtcVad({ frameMs: INVALID_FRAME_MS as typeof MIN_FRAME_MS })).toThrow(
-    /frameMs must be 10, 20 or 30/,
-  );
+  // @ts-expect-error 15 is not a valid frameMs
+  expect(() => webrtcVad({ frameMs: INVALID_FRAME_MS })).toThrow(/frameMs must be 10, 20 or 30/);
 });

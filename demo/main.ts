@@ -60,12 +60,6 @@ interface Panel {
   utterances: HTMLDivElement;
 }
 
-const info = document.getElementById("info") as HTMLParagraphElement;
-const toggle = document.getElementById("toggle") as HTMLButtonElement;
-const panelsRoot = document.getElementById("panels") as HTMLDivElement;
-const panels = new Map<string, Panel>();
-const frameCounts: Record<string, number> = {};
-
 function mustQuery<T extends Element>(root: ParentNode, selector: string, type: new () => T): T {
   const element = root.querySelector(selector);
   if (!(element instanceof type)) {
@@ -73,6 +67,12 @@ function mustQuery<T extends Element>(root: ParentNode, selector: string, type: 
   }
   return element;
 }
+
+const info = mustQuery(document, "#info", HTMLParagraphElement);
+const toggle = mustQuery(document, "#toggle", HTMLButtonElement);
+const panelsRoot = mustQuery(document, "#panels", HTMLDivElement);
+const panels = new Map<string, Panel>();
+const frameCounts: Record<string, number> = {};
 
 function makePanel(name: string, frameSec: number, speechThreshold: number): void {
   const root = document.createElement("div");
@@ -220,8 +220,10 @@ toggle.onclick = (): void => {
 
 // Seam for driving the demo without a microphone (e.g. an AudioBufferSource
 // routed through a MediaStreamDestination wrapped as an AudioSource).
-(window as unknown as Record<string, unknown>).demo = {
-  teeSource,
-  sessions: Object.fromEntries(PROVIDERS.map(({ label }, i) => [label, sessions[i]])),
-  frameCounts,
-};
+Object.assign(window, {
+  demo: {
+    teeSource,
+    sessions: Object.fromEntries(PROVIDERS.map(({ label }, i) => [label, sessions[i]])),
+    frameCounts,
+  },
+});

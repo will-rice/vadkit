@@ -22,6 +22,13 @@ export const DEFAULT_VAD_OPTIONS: VadOptions = {
   maxSpeechSec: 30,
 };
 
+export function isVadOptionKey(key: string): key is keyof VadOptions {
+  return Object.hasOwn(DEFAULT_VAD_OPTIONS, key);
+}
+
+export const VAD_OPTION_KEYS: readonly (keyof VadOptions)[] =
+  Object.keys(DEFAULT_VAD_OPTIONS).filter(isVadOptionKey);
+
 export type VadEvent =
   { type: "speech_start"; time: number } | { type: "speech_end"; time: number; startTime: number };
 

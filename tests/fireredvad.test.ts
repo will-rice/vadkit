@@ -3,7 +3,16 @@ import { expect, test } from "vite-plus/test";
 import { createVad } from "#index.ts";
 import { fireRedVad } from "#providers/fireredvad.ts";
 
-import { loadFixture, loadModel, loadPcm } from "./helpers.ts";
+import { isNumberArray, isRecord, loadFixture, loadModel, loadPcm } from "./helpers.ts";
+
+interface Fixture {
+  wav: string;
+  probs: number[];
+}
+
+function isFixture(value: unknown): value is Fixture {
+  return isRecord(value) && typeof value.wav === "string" && isNumberArray(value.probs);
+}
 
 const CHUNK_SAMPLES = 512;
 const ABS_TOL = 1e-5;
@@ -12,7 +21,7 @@ const MIN_START_SEC = 0.1;
 const MAX_START_SEC = 0.45;
 
 test("matches the FireRedVAD Python pipeline frame by frame", async () => {
-  const fixture = (await loadFixture("fireredvad.json")) as { wav: string; probs: number[] };
+  const fixture = await loadFixture("fireredvad.json", isFixture);
   const vad = await createVad(
     fireRedVad({ model: await loadModel("fireredvad_stream_vad_e2e.onnx") }),
   );

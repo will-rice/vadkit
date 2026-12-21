@@ -58,7 +58,8 @@
         "noUnsafeMemberAccess": "error",
         "noUselessTypeAssertion": "error",
         "noRedundantTypeConstituents": "error",
-        "noUselessAwait": "error"
+        "noUselessAwait": "error",
+        "noUnsafeTypeAssertion": "error"
       },
       "style": {
         "noNonNullAssertion": "error",
