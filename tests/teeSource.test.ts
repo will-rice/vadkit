@@ -1,7 +1,6 @@
 import { expect, test } from "vite-plus/test";
-
-import { teeSource } from "#index.ts";
 import type { AudioSource } from "#index.ts";
+import { teeSource } from "#index.ts";
 
 /** A source that records lifecycle calls and lets the test push chunks. */
 function trackedSource(): AudioSource & {

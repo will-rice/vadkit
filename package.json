@@ -64,10 +64,8 @@
     "build": "vp pack && publint && attw --pack --profile esm-only",
     "check:packaging": "./scripts/check_packaging.sh",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.build.json --noEmit",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "format": "vp fmt -c .oxfmtrc.json",
-    "format:check": "vp fmt --check -c .oxfmtrc.json",
+    "lint": "biome check --error-on-warnings",
+    "lint:fix": "biome check --write --error-on-warnings",
     "test": "vp test run",
     "test:watch": "vp test",
     "coverage": "vp test run --coverage",
@@ -86,17 +84,15 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
+    "@biomejs/biome": "2.6.11",
     "@commitlint/cli": "^21.2.2",
     "@commitlint/config-conventional": "^21.2.2",
-    "@eslint/js": "^10.0.1",
     "@semantic-release/changelog": "^7.0.0",
     "@semantic-release/git": "^11.0.1",
     "@types/node": "^22.20.1",
     "@vitest/browser-playwright": "^4.1.11",
     "@vitest/coverage-v8": "^4.1.11",
     "conventional-changelog-conventionalcommits": "^8.0.0",
-    "eslint": "^10.9.1",
-    "eslint-config-prettier": "^10.1.8",
     "husky": "^9.1.7",
     "lint-staged": "^17.4.1",
     "onnxruntime-web": "^1.29.0",
@@ -104,17 +100,12 @@
     "publint": "^0.3.24",
     "semantic-release": "^25.0.9",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.68.0",
     "vite": "npm:@voidzero-dev/vite-plus-core@0.3.0",
     "vite-plus": "0.3.0"
   },
   "lint-staged": {
-    "*.{ts,mts,mjs}": [
-      "vp fmt -c .oxfmtrc.json",
-      "eslint --fix --no-warn-ignored"
-    ],
-    "*.{json,jsonc,yaml,yml,md,html,css}": [
-      "vp fmt -c .oxfmtrc.json --no-error-on-unmatched-pattern"
+    "*": [
+      "biome check --write --error-on-warnings --no-errors-on-unmatched --files-ignore-unknown=true"
     ],
     "*.py": [
       "uvx ruff format",

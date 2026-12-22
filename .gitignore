@@ -3,7 +3,6 @@ dist/
 coverage/
 *.tgz
 *.tsbuildinfo
-.eslintcache
 *.log
 .env
 .env.*

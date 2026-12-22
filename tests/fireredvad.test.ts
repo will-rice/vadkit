@@ -3,7 +3,7 @@ import { expect, test } from "vite-plus/test";
 import { createVad } from "#index.ts";
 import { fireRedVad } from "#providers/fireredvad.ts";
 
-import { loadFixture, loadPcm, loadModel } from "./helpers.ts";
+import { loadFixture, loadModel, loadPcm } from "./helpers.ts";
 
 test("matches the FireRedVAD Python pipeline frame by frame", async () => {
   const fixture = (await loadFixture("fireredvad.json")) as { wav: string; probs: number[] };

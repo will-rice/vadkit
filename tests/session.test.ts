@@ -1,7 +1,6 @@
 import { expect, test } from "vite-plus/test";
-
-import { createVad } from "#index.ts";
 import type { AudioSource, Utterance, VadOptions, VadSessionCallbacks } from "#index.ts";
+import { createVad } from "#index.ts";
 import type { VadProvider } from "#types.ts";
 
 import { fakeProvider } from "./helpers.ts";

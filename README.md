@@ -182,19 +182,21 @@ npm test           # vp test: engine unit tests, per-provider parity fixtures,
 npm run coverage   # npm test + v8 coverage across both projects, thresholds enforced
 npm run bench      # per-provider throughput in Chromium; RTF = clip seconds / mean
 npm run typecheck  # strict tsc, package and demo configs
-npm run lint       # eslint (type-aware, strictTypeChecked)
-npm run format     # vp fmt (oxfmt; config in .oxfmtrc.json)
+npm run lint       # biome check: lint, formatting and import order
+npm run lint:fix   # same, applying safe fixes
 npm run build      # vp pack (tsdown) + publint + attw packaging checks
 npm run check:packaging  # pack the tarball, build Vite + webpack consumers,
                          # import under Node, load unbundled behind an import map
 npm run demo       # vp dev demo
 ```
 
-The npm scripts are thin wrappers over `vp` — `npx vp test`, `npx vp fmt`,
-`npx vp pack` work directly too (pass `-c .oxfmtrc.json` to bare `vp fmt`).
-ESLint intentionally remains the lint gate: `vp lint --type-aware`
-(tsgolint) covers part of the same ground and will take over once its rule
-coverage matches typescript-eslint's strictTypeChecked.
+The test, build and demo scripts are thin wrappers over `vp` — `npx vp test`
+and `npx vp pack` work directly too. Linting and formatting are Biome's
+(`biome.json`), not `vp lint` / `vp fmt`. Biome is pinned to an exact version
+because its type-aware rules, `noFloatingPromises` among them, are still in
+the `nursery` group, which can change in any release. They infer types without
+`tsc` and miss some promises from DOM and test-library types, so check by hand
+that `expect(...).rejects` and `expect(...).resolves` are awaited.
 
 ### Regenerating artifacts
 

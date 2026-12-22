@@ -1,7 +1,6 @@
 import { expect, test } from "vite-plus/test";
-
-import { createVad, VadStream } from "#index.ts";
 import type { VadOptions, VadProvider } from "#index.ts";
+import { createVad, VadStream } from "#index.ts";
 
 import { fakeProvider } from "./helpers.ts";
 

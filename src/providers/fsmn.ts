@@ -1,8 +1,8 @@
 import * as ort from "onnxruntime-web";
 
 import { createSession, runInference } from "#providers/session.ts";
-import { SAMPLE_RATE } from "#types.ts";
 import type { ProviderFactory, VadProvider } from "#types.ts";
+import { SAMPLE_RATE } from "#types.ts";
 
 // One output frame stacks 5 consecutive 25 ms fbank frames (LFR m=5, n=1),
 // so a frame needs its own 400 samples plus 4 hops of following context.

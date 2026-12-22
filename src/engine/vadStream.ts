@@ -1,6 +1,6 @@
 import { ChunkBuffer } from "#engine/chunkBuffer.ts";
-import { DEFAULT_VAD_OPTIONS, Segmenter } from "#engine/segmenter.ts";
 import type { VadEvent, VadFrame, VadOptions } from "#engine/segmenter.ts";
+import { DEFAULT_VAD_OPTIONS, Segmenter } from "#engine/segmenter.ts";
 import { SerialQueue } from "#engine/serialQueue.ts";
 import type { VadProvider } from "#types.ts";
 

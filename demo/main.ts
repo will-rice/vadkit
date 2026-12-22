@@ -1,5 +1,5 @@
-import { createVad, micSource, teeSource } from "#index.ts";
 import type { Utterance, VadFrame } from "#index.ts";
+import { createVad, micSource, teeSource } from "#index.ts";
 import { fireRedVad } from "#providers/fireredvad.ts";
 import { fsmnVad } from "#providers/fsmn.ts";
 import { sileroVad } from "#providers/silero.ts";

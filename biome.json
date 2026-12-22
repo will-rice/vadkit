@@ -1,0 +1,79 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "includes": [
+      "**",
+      "!docs",
+      "!models",
+      "!tests/assets",
+      "!tests/fixtures",
+      "!src/providers/libfvad/fvad.js"
+    ]
+  },
+  "formatter": { "indentStyle": "space", "lineWidth": 100 },
+  "html": { "formatter": { "enabled": true, "indentScriptAndStyle": true } },
+  "linter": {
+    "includes": ["**", "!tests/packaging"],
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "noUselessConstructor": "error",
+        "noUnnecessaryTemplateExpression": "error",
+        "useArrayFind": "error",
+        "useLiteralKeys": "error"
+      },
+      "nursery": {
+        "noArrayDelete": "error",
+        "noBaseToString": "error",
+        "noDuplicateTypeConstituents": "error",
+        "noDynamicDelete": "error",
+        "noFloatingPromises": "error",
+        "noImpliedEval": "error",
+        "noMeaninglessVoidOperator": "error",
+        "noMisusedPromises": "error",
+        "noMisusedSpread": "error",
+        "noRedundantTypeConstituents": "error",
+        "noTripleSlashReference": "error",
+        "noUnsafeMemberAccess": "error",
+        "noUnsafePlusOperands": "error",
+        "noUnsafeReturn": "error",
+        "noUnsafeUnaryMinus": "error",
+        "noUselessAssignment": "error",
+        "noUselessDefaultAssignment": "error",
+        "noUselessTypeAssertion": "error",
+        "noUselessTypeConversion": "error",
+        "useAwaitThenable": "error",
+        "useConsistentGenericConstructors": "error",
+        "useConsistentIndexedObjectStyle": "error",
+        "useIncludes": "error",
+        "useNullishCoalescing": "error",
+        "usePromiseRejectErrors": "error",
+        "useRegexpExec": "error",
+        "useStringStartsEndsWith": "error"
+      },
+      "performance": { "noDelete": "error" },
+      "style": {
+        "noCommonJs": "error",
+        "noInferrableTypes": "error",
+        "noNamespace": "error",
+        "noNonNullAssertion": "error",
+        "useConsistentArrayType": "error",
+        "useConsistentTypeDefinitions": "error",
+        "useErrorCause": "error",
+        "useForOf": "error",
+        "useReduceTypeParameter": "error",
+        "useShorthandFunctionType": "error",
+        "useThrowOnlyError": "error",
+        "useUnifiedTypeSignatures": "error"
+      },
+      "suspicious": {
+        "noDeprecatedImports": "error",
+        "noEmptyBlockStatements": "error",
+        "noForIn": "error",
+        "noUnassignedVariables": "error",
+        "useAwait": "error"
+      }
+    }
+  }
+}

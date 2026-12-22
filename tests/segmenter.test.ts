@@ -1,7 +1,6 @@
 import { expect, test } from "vite-plus/test";
-
-import { DEFAULT_VAD_OPTIONS, Segmenter } from "#engine/segmenter.ts";
 import type { VadFrame } from "#engine/segmenter.ts";
+import { DEFAULT_VAD_OPTIONS, Segmenter } from "#engine/segmenter.ts";
 
 const OPTS = {
   ...DEFAULT_VAD_OPTIONS,
