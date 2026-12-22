@@ -192,7 +192,11 @@ npm run demo       # vp dev demo
 
 Formatting and linting use [Biome](https://biomejs.dev) (`biome.json`);
 `npm run check` runs both plus import sorting. The test and build scripts are
-thin wrappers over `vp` (`npx vp test`, `npx vp pack`).
+thin wrappers over `vp` (`npx vp test`, `npx vp pack`). Biome is pinned to an
+exact version because its type-aware rules, `noFloatingPromises` among them,
+are still in the `nursery` group, which can change in any release. They infer
+types without `tsc` and miss some promises from DOM and test-library types, so
+check by hand that `expect(...).rejects` and `expect(...).resolves` are awaited.
 
 ### Regenerating artifacts
 

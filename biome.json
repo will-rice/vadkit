@@ -59,7 +59,18 @@
         "noUselessTypeAssertion": "error",
         "noRedundantTypeConstituents": "error",
         "noUselessAwait": "error",
-        "noUnsafeTypeAssertion": "error"
+        "noUnsafeTypeAssertion": "error",
+        "noArrayDelete": "error",
+        "noDuplicateTypeConstituents": "error",
+        "noDynamicDelete": "error",
+        "noImpliedEval": "error",
+        "noMisusedSpread": "error",
+        "noTripleSlashReference": "error",
+        "noUselessAssignment": "error",
+        "noUselessDefaultAssignment": "error",
+        "useConsistentGenericConstructors": "error",
+        "useConsistentIndexedObjectStyle": "error",
+        "usePromiseRejectErrors": "error"
       },
       "style": {
         "noNonNullAssertion": "error",
@@ -75,7 +86,18 @@
         "useNamingConvention": "error",
         "noMagicNumbers": "error",
         "useBlockStatements": "error",
-        "useThrowOnlyError": "error"
+        "useThrowOnlyError": "error",
+        "noCommonJs": "error",
+        "noNamespace": "error",
+        "useArrayLiterals": "error",
+        "useAsConstAssertion": "error",
+        "useConsistentEnumValueType": "error",
+        "useErrorCause": "error",
+        "useForOf": "error",
+        "useReduceTypeParameter": "error",
+        "useShorthandFunctionType": "error",
+        "useSpreadOverApply": "error",
+        "useUnifiedTypeSignatures": "error"
       },
       "suspicious": {
         "noUnnecessaryConditions": "error",
@@ -88,14 +110,24 @@
         "noDuplicateDependencies": "error",
         "useArraySortCompare": "error",
         "noTsIgnore": "error",
-        "noForIn": "error"
+        "noForIn": "error",
+        "noConstantBinaryExpressions": "error",
+        "noUnassignedVariables": "error",
+        "noVar": "error"
       },
       "complexity": {
         "noUselessUndefined": "error",
         "useArrayFind": "error",
         "noForEach": "error",
         "noExcessiveCognitiveComplexity": "error",
-        "noUnnecessaryTemplateExpression": "error"
+        "noUnnecessaryTemplateExpression": "error",
+        "noExtraBooleanCast": "error",
+        "noUselessCatch": "error",
+        "noUselessConstructor": "error",
+        "noUselessEscapeInRegex": "error",
+        "noUselessThisAlias": "error",
+        "noUselessTypeConstraint": "error",
+        "useLiteralKeys": "error"
       },
       "correctness": {
         "noUnusedVariables": "error",
@@ -103,7 +135,8 @@
         "noUnusedFunctionParameters": "error"
       },
       "performance": {
-        "noReExportAll": "error"
+        "noReExportAll": "error",
+        "noDelete": "error"
       }
     }
   },
@@ -164,7 +197,9 @@
             "noDeprecatedImports": "off",
             "noDuplicateDependencies": "off",
             "useArraySortCompare": "off",
-            "noDoubleEquals": "off"
+            "noDoubleEquals": "off",
+            "noVar": "off",
+            "noUnassignedVariables": "off"
           },
           "complexity": {
             "noUselessUndefined": "off",

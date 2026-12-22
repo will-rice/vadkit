@@ -64,8 +64,8 @@
     "build": "vp pack && publint && attw --pack --profile esm-only",
     "check:packaging": "./scripts/check_packaging.sh",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.build.json --noEmit",
-    "lint": "biome lint .",
-    "lint:fix": "biome lint --write .",
+    "lint": "biome lint --error-on-warnings .",
+    "lint:fix": "biome lint --write --error-on-warnings .",
     "format": "biome format --write .",
     "format:check": "biome format .",
     "test": "vp test run",
@@ -77,7 +77,7 @@
     "fixtures": "uv run scripts/generate_fireredvad_fixture.py && uv run scripts/generate_silero_fixture.py && uv run scripts/generate_webrtc_fixture.py && uv run scripts/generate_fsmnvad_fixture.py",
     "models": "uv run scripts/export_fsmn_vad_e2e.py",
     "demo": "vp dev demo",
-    "check": "biome check ."
+    "check": "biome check --error-on-warnings ."
   },
   "engines": {
     "node": ">=22"
@@ -107,8 +107,8 @@
     "vite-plus": "0.3.0"
   },
   "lint-staged": {
-    "*.{ts,mts,mjs,js,json,jsonc,html,css}": [
-      "biome check --write --no-errors-on-unmatched"
+    "*.{ts,mts,mjs,js,json,jsonc,html,css,md,yml,yaml}": [
+      "biome check --write --error-on-warnings --no-errors-on-unmatched"
     ],
     "*.py": [
       "uvx ruff format",
