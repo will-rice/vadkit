@@ -1,6 +1,10 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
-  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
   "files": {
     "includes": [
       "**",
@@ -11,15 +15,28 @@
       "!src/providers/libfvad/fvad.js"
     ]
   },
-  "formatter": { "indentStyle": "space", "lineWidth": 100 },
-  "html": { "formatter": { "enabled": true, "indentScriptAndStyle": true } },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 100
+  },
+  "html": {
+    "formatter": {
+      "enabled": true,
+      "indentScriptAndStyle": true
+    }
+  },
   "linter": {
     "includes": ["**", "!tests/packaging"],
     "rules": {
       "preset": "recommended",
       "complexity": {
-        "noUselessConstructor": "error",
+        "noExtraBooleanCast": "error",
         "noUnnecessaryTemplateExpression": "error",
+        "noUselessCatch": "error",
+        "noUselessConstructor": "error",
+        "noUselessEscapeInRegex": "error",
+        "noUselessThisAlias": "error",
+        "noUselessTypeConstraint": "error",
         "useArrayFind": "error",
         "useLiteralKeys": "error"
       },
@@ -52,26 +69,34 @@
         "useRegexpExec": "error",
         "useStringStartsEndsWith": "error"
       },
-      "performance": { "noDelete": "error" },
+      "performance": {
+        "noDelete": "error"
+      },
       "style": {
         "noCommonJs": "error",
         "noInferrableTypes": "error",
         "noNamespace": "error",
         "noNonNullAssertion": "error",
+        "useArrayLiterals": "error",
+        "useAsConstAssertion": "error",
         "useConsistentArrayType": "error",
+        "useConsistentEnumValueType": "error",
         "useConsistentTypeDefinitions": "error",
         "useErrorCause": "error",
         "useForOf": "error",
         "useReduceTypeParameter": "error",
         "useShorthandFunctionType": "error",
+        "useSpreadOverApply": "error",
         "useThrowOnlyError": "error",
         "useUnifiedTypeSignatures": "error"
       },
       "suspicious": {
+        "noConstantBinaryExpressions": "error",
         "noDeprecatedImports": "error",
         "noEmptyBlockStatements": "error",
         "noForIn": "error",
         "noUnassignedVariables": "error",
+        "noVar": "error",
         "useAwait": "error"
       }
     }
