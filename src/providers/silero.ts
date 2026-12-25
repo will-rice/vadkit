@@ -1,12 +1,15 @@
 import * as ort from "onnxruntime-web";
 
-import { createSession, runInference } from "#providers/session.ts";
-import { SAMPLE_RATE } from "#types.ts";
+import { createSession, float32Data, runInference } from "#providers/session.ts";
 import type { ProviderFactory, VadProvider } from "#types.ts";
+import { SAMPLE_RATE } from "#types.ts";
 
 const WINDOW = 512;
 const CONTEXT = 64;
-const STATE_DIMS = [2, 1, 128];
+const STATE_LAYERS = 2;
+const STATE_HIDDEN = 128;
+const STATE_DIMS: number[] = [STATE_LAYERS, 1, STATE_HIDDEN];
+const MODEL_SAMPLE_RATE = 16000n;
 
 export interface SileroVadOptions {
   /** Model URL or bytes; defaults to the bundled model resolved via import.meta.url. */
@@ -29,7 +32,7 @@ class SileroProvider implements VadProvider {
   readonly hopSamples = WINDOW;
   readonly frameSec = WINDOW / SAMPLE_RATE;
   private readonly session: ort.InferenceSession;
-  private readonly sr = new ort.Tensor("int64", BigInt64Array.from([16000n]), []);
+  private readonly sr = new ort.Tensor("int64", BigInt64Array.from([MODEL_SAMPLE_RATE]), []);
   private state = zeroState();
   private context = new Float32Array(CONTEXT);
 
@@ -57,8 +60,10 @@ class SileroProvider implements VadProvider {
       }
       this.state = stateN;
       this.context = window.slice(WINDOW - CONTEXT);
-      const value = (output.data as Float32Array)[0];
-      if (value === undefined) throw new Error("model returned an empty output tensor");
+      const value = float32Data(output)[0];
+      if (value === undefined) {
+        throw new Error("model returned an empty output tensor");
+      }
       probs[w] = value;
     }
     return probs;

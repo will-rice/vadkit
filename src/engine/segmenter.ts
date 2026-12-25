@@ -22,9 +22,15 @@ export const DEFAULT_VAD_OPTIONS: VadOptions = {
   maxSpeechSec: 30,
 };
 
+export function isVadOptionKey(key: string): key is keyof VadOptions {
+  return Object.hasOwn(DEFAULT_VAD_OPTIONS, key);
+}
+
+export const VAD_OPTION_KEYS: readonly (keyof VadOptions)[] =
+  Object.keys(DEFAULT_VAD_OPTIONS).filter(isVadOptionKey);
+
 export type VadEvent =
-  | { type: "speech_start"; time: number }
-  | { type: "speech_end"; time: number; startTime: number };
+  { type: "speech_start"; time: number } | { type: "speech_end"; time: number; startTime: number };
 
 export interface VadFrame {
   index: number;
@@ -90,6 +96,21 @@ export class Segmenter {
     const voiced = smoothed >= this.options.speechThreshold;
     const events: VadEvent[] = [];
 
+    this.advanceState(voiced, events);
+    this.splitOverlong(time, events);
+
+    const isSpeech = this.state === "speech" || this.state === "possible_silence";
+    return {
+      index: this.index,
+      time,
+      probability,
+      smoothedProbability: smoothed,
+      isSpeech,
+      events,
+    };
+  }
+
+  private advanceState(voiced: boolean, events: VadEvent[]): void {
     switch (this.state) {
       case "silence":
         if (voiced) {
@@ -128,7 +149,9 @@ export class Segmenter {
         }
         break;
     }
+  }
 
+  private splitOverlong(time: number, events: VadEvent[]): void {
     // Overlong segments: split one still voiced; end one already trailing
     // into silence where that silence began, without opening a silent segment.
     if (
@@ -148,16 +171,6 @@ export class Segmenter {
         this.state = "silence";
       }
     }
-
-    const isSpeech = this.state === "speech" || this.state === "possible_silence";
-    return {
-      index: this.index,
-      time,
-      probability,
-      smoothedProbability: smoothed,
-      isSpeech,
-      events,
-    };
   }
 
   /**
@@ -184,12 +197,16 @@ export class Segmenter {
   }
 
   private smooth(probability: number): number {
-    if (this.smoothFrames <= 1) return probability;
+    if (this.smoothFrames <= 1) {
+      return probability;
+    }
     this.window.push(probability);
     this.windowSum += probability;
     if (this.window.length > this.smoothFrames) {
       const removed = this.window.shift();
-      if (removed !== undefined) this.windowSum -= removed;
+      if (removed !== undefined) {
+        this.windowSum -= removed;
+      }
     }
     return this.windowSum / this.window.length;
   }

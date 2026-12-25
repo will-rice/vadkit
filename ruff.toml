@@ -1,3 +1,3 @@
-# Fixture generator scripts (PEP 723, run via uv). Line length matches prettier.
+# Fixture generator scripts (PEP 723, run via uv). Line length matches biome.json.
 line-length = 100
 target-version = "py310"

@@ -1,0 +1,235 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!dist",
+      "!coverage",
+      "!models",
+      "!docs",
+      "!tests/assets",
+      "!tests/fixtures",
+      "!tests/packaging",
+      "!package-lock.json",
+      "!CHANGELOG.md"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "nursery": {
+        "noFloatingPromises": "error",
+        "noMisusedPromises": "error",
+        "useExhaustiveSwitchCases": "error",
+        "useAwaitThenable": "error",
+        "noBaseToString": "error",
+        "noUnsafePlusOperands": "error",
+        "noUnsafeUnaryMinus": "error",
+        "useNullishCoalescing": "error",
+        "useStringStartsEndsWith": "error",
+        "useIncludes": "error",
+        "useRegexpExec": "error",
+        "noMeaninglessVoidOperator": "error",
+        "noUselessTypeConversion": "error",
+        "noMisleadingReturnType": "error",
+        "noUnsafeReturn": "error",
+        "useStrictBooleanExpressions": "error",
+        "useDisposables": "error",
+        "useExplicitType": "error",
+        "noUnsafeMemberAccess": "error",
+        "noUselessTypeAssertion": "error",
+        "noRedundantTypeConstituents": "error",
+        "noUselessAwait": "error",
+        "noUnsafeTypeAssertion": "error",
+        "noArrayDelete": "error",
+        "noDuplicateTypeConstituents": "error",
+        "noDynamicDelete": "error",
+        "noImpliedEval": "error",
+        "noMisusedSpread": "error",
+        "noTripleSlashReference": "error",
+        "noUselessAssignment": "error",
+        "noUselessDefaultAssignment": "error",
+        "useConsistentGenericConstructors": "error",
+        "useConsistentIndexedObjectStyle": "error",
+        "usePromiseRejectErrors": "error"
+      },
+      "style": {
+        "noNonNullAssertion": "error",
+        "useImportType": "error",
+        "useConsistentArrayType": "error",
+        "noParameterAssign": "error",
+        "useConst": "error",
+        "noNestedTernary": "error",
+        "useExportType": "error",
+        "useConsistentTypeDefinitions": "error",
+        "useCollapsedIf": "error",
+        "useReadonlyClassProperties": "error",
+        "useNamingConvention": "error",
+        "noMagicNumbers": "error",
+        "useBlockStatements": "error",
+        "useThrowOnlyError": "error",
+        "noCommonJs": "error",
+        "noNamespace": "error",
+        "useArrayLiterals": "error",
+        "useAsConstAssertion": "error",
+        "useConsistentEnumValueType": "error",
+        "useErrorCause": "error",
+        "useForOf": "error",
+        "useReduceTypeParameter": "error",
+        "useShorthandFunctionType": "error",
+        "useSpreadOverApply": "error",
+        "useUnifiedTypeSignatures": "error"
+      },
+      "suspicious": {
+        "noUnnecessaryConditions": "error",
+        "noImportCycles": "error",
+        "useAwait": "error",
+        "noShadow": "error",
+        "noConsole": "error",
+        "noEmptyBlockStatements": "error",
+        "noDeprecatedImports": "error",
+        "noDuplicateDependencies": "error",
+        "useArraySortCompare": "error",
+        "noTsIgnore": "error",
+        "noForIn": "error",
+        "noConstantBinaryExpressions": "error",
+        "noUnassignedVariables": "error",
+        "noVar": "error"
+      },
+      "complexity": {
+        "noUselessUndefined": "error",
+        "useArrayFind": "error",
+        "noForEach": "error",
+        "noExcessiveCognitiveComplexity": "error",
+        "noUnnecessaryTemplateExpression": "error",
+        "noExtraBooleanCast": "error",
+        "noUselessCatch": "error",
+        "noUselessConstructor": "error",
+        "noUselessEscapeInRegex": "error",
+        "noUselessThisAlias": "error",
+        "noUselessTypeConstraint": "error",
+        "useLiteralKeys": "error"
+      },
+      "correctness": {
+        "noUnusedVariables": "error",
+        "noUnusedImports": "error",
+        "noUnusedFunctionParameters": "error"
+      },
+      "performance": {
+        "noReExportAll": "error",
+        "noDelete": "error"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["src/providers/libfvad/fvad.js"],
+      "formatter": {
+        "enabled": false
+      },
+      "assist": {
+        "enabled": false
+      },
+      "linter": {
+        "rules": {
+          "nursery": {
+            "noFloatingPromises": "off",
+            "noMisusedPromises": "off",
+            "useExhaustiveSwitchCases": "off",
+            "useAwaitThenable": "off",
+            "noBaseToString": "off",
+            "noUnsafePlusOperands": "off",
+            "noUnsafeUnaryMinus": "off",
+            "useNullishCoalescing": "off",
+            "useStringStartsEndsWith": "off",
+            "useIncludes": "off",
+            "useRegexpExec": "off",
+            "noMeaninglessVoidOperator": "off",
+            "noUselessTypeConversion": "off",
+            "noMisleadingReturnType": "off",
+            "noUnsafeReturn": "off",
+            "useStrictBooleanExpressions": "off",
+            "useDisposables": "off",
+            "useExplicitType": "off"
+          },
+          "style": {
+            "noNonNullAssertion": "off",
+            "useImportType": "off",
+            "useConsistentArrayType": "off",
+            "noParameterAssign": "off",
+            "useConst": "off",
+            "noNestedTernary": "off",
+            "useExportType": "off",
+            "useConsistentTypeDefinitions": "off",
+            "useCollapsedIf": "off",
+            "useReadonlyClassProperties": "off",
+            "useNamingConvention": "off",
+            "noMagicNumbers": "off",
+            "useBlockStatements": "off",
+            "useTemplate": "off"
+          },
+          "suspicious": {
+            "noUnnecessaryConditions": "off",
+            "noImportCycles": "off",
+            "useAwait": "off",
+            "noShadow": "off",
+            "noConsole": "off",
+            "noEmptyBlockStatements": "off",
+            "noDeprecatedImports": "off",
+            "noDuplicateDependencies": "off",
+            "useArraySortCompare": "off",
+            "noDoubleEquals": "off",
+            "noVar": "off",
+            "noUnassignedVariables": "off"
+          },
+          "complexity": {
+            "noUselessUndefined": "off",
+            "useArrayFind": "off",
+            "noForEach": "off",
+            "noExcessiveCognitiveComplexity": "off",
+            "useLiteralKeys": "off",
+            "noUselessLoneBlockStatements": "off"
+          },
+          "correctness": {
+            "noUnusedVariables": "off",
+            "noUnusedImports": "off",
+            "noUnusedFunctionParameters": "off",
+            "noInnerDeclarations": "off"
+          },
+          "performance": {
+            "noReExportAll": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/providers/libfvad/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useNamingConvention": "off"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -20,7 +20,7 @@ export class AudioRingBuffer {
       start = pcm.length - this.capacity;
       this.written += start;
     }
-    for (let i = start; i < pcm.length;) {
+    for (let i = start; i < pcm.length; ) {
       const pos = this.written % this.capacity;
       const n = Math.min(pcm.length - i, this.capacity - pos);
       this.data.set(pcm.subarray(i, i + n), pos);
@@ -42,7 +42,7 @@ export class AudioRingBuffer {
       throw new Error("slice start after end");
     }
     const out = new Float32Array(endSample - startSample);
-    for (let i = startSample; i < endSample;) {
+    for (let i = startSample; i < endSample; ) {
       const pos = i % this.capacity;
       const n = Math.min(endSample - i, this.capacity - pos);
       out.set(this.data.subarray(pos, pos + n), i - startSample);

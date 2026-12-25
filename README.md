@@ -155,8 +155,8 @@ npm run demo
 ## Development
 
 vadkit uses [Vite+](https://voidzero.dev/posts/announcing-vite-plus-beta) as
-its toolchain: the single `vite-plus` dev dependency provides Vitest, Oxfmt,
-Oxlint, tsdown, and Vite behind the `vp` command, and one `vite.config.ts`
+its toolchain: the single `vite-plus` dev dependency provides Vitest,
+tsdown, and Vite behind the `vp` command, and one `vite.config.ts`
 configures the dev server, tests, and library packaging.
 
 ### Setup
@@ -182,19 +182,21 @@ npm test           # vp test: engine unit tests, per-provider parity fixtures,
 npm run coverage   # npm test + v8 coverage across both projects, thresholds enforced
 npm run bench      # per-provider throughput in Chromium; RTF = clip seconds / mean
 npm run typecheck  # strict tsc, package and demo configs
-npm run lint       # eslint (type-aware, strictTypeChecked)
-npm run format     # vp fmt (oxfmt; config in .oxfmtrc.json)
+npm run lint       # biome lint
+npm run format     # biome format --write (config in biome.json)
 npm run build      # vp pack (tsdown) + publint + attw packaging checks
 npm run check:packaging  # pack the tarball, build Vite + webpack consumers,
                          # import under Node, load unbundled behind an import map
 npm run demo       # vp dev demo
 ```
 
-The npm scripts are thin wrappers over `vp` — `npx vp test`, `npx vp fmt`,
-`npx vp pack` work directly too (pass `-c .oxfmtrc.json` to bare `vp fmt`).
-ESLint intentionally remains the lint gate: `vp lint --type-aware`
-(tsgolint) covers part of the same ground and will take over once its rule
-coverage matches typescript-eslint's strictTypeChecked.
+Formatting and linting use [Biome](https://biomejs.dev) (`biome.json`);
+`npm run check` runs both plus import sorting. The test and build scripts are
+thin wrappers over `vp` (`npx vp test`, `npx vp pack`). Biome is pinned to an
+exact version because its type-aware rules, `noFloatingPromises` among them,
+are still in the `nursery` group, which can change in any release. They infer
+types without `tsc` and miss some promises from DOM and test-library types, so
+check by hand that `expect(...).rejects` and `expect(...).resolves` are awaited.
 
 ### Regenerating artifacts
 

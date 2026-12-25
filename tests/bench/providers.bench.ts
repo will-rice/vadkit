@@ -5,15 +5,16 @@ import { fireRedVad } from "#providers/fireredvad.ts";
 import { fsmnVad } from "#providers/fsmn.ts";
 import { sileroVad } from "#providers/silero.ts";
 import { webrtcVad } from "#providers/webrtc.ts";
+import { SAMPLE_RATE } from "#types.ts";
 
 import { loadModel, loadPcm } from "../helpers.ts";
 
 // Real-time factor = clip seconds / mean run time; the clip length is in
 // each benchmark's name so the reporter's mean reads directly.
-const pcm = await loadPcm();
-const clipSec = (pcm.length / 16000).toFixed(2);
+const pcm: Float32Array = await loadPcm();
+const clipSec = (pcm.length / SAMPLE_RATE).toFixed(2);
 
-const sessions = {
+const sessions: Record<string, Awaited<ReturnType<typeof createVad>>> = {
   fireRedVad: await createVad(
     fireRedVad({ model: await loadModel("fireredvad_stream_vad_e2e.onnx") }),
   ),

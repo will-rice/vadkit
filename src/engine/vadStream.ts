@@ -1,6 +1,6 @@
 import { ChunkBuffer } from "#engine/chunkBuffer.ts";
-import { DEFAULT_VAD_OPTIONS, Segmenter } from "#engine/segmenter.ts";
 import type { VadEvent, VadFrame, VadOptions } from "#engine/segmenter.ts";
+import { Segmenter, VAD_OPTION_KEYS } from "#engine/segmenter.ts";
 import { SerialQueue } from "#engine/serialQueue.ts";
 import type { VadProvider } from "#types.ts";
 
@@ -11,12 +11,12 @@ export class VadStream {
   private readonly buffer: ChunkBuffer;
   private readonly segmenter: Segmenter;
   private readonly queue = new SerialQueue();
-  private live = true;
+  private live: boolean = true;
 
   constructor(provider: VadProvider, options: VadOptions) {
     // Every option is required: a missing one (plain-JS callers get no type
     // check) would otherwise turn the segmenter's frame counts into NaN.
-    for (const key of Object.keys(DEFAULT_VAD_OPTIONS) as (keyof VadOptions)[]) {
+    for (const key of VAD_OPTION_KEYS) {
       const value: unknown = options[key];
       if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
         throw new Error(`${key} must be a finite non-negative number`);
@@ -58,7 +58,9 @@ export class VadStream {
    */
   dispose(): Promise<void> {
     return this.queue.run(async () => {
-      if (!this.live) return;
+      if (!this.live) {
+        return;
+      }
       this.live = false;
       await this.provider.dispose();
     });
@@ -80,12 +82,16 @@ export class VadStream {
   }
 
   private assertLive(): void {
-    if (!this.live) throw new Error("stream disposed");
+    if (!this.live) {
+      throw new Error("stream disposed");
+    }
   }
 
   private async processContiguous(pcm: Float32Array): Promise<VadFrame[]> {
     const run = this.buffer.push(pcm);
-    if (run === null) return [];
+    if (run === null) {
+      return [];
+    }
     const numFrames = (run.length - this.buffer.windowSamples) / this.buffer.hopSamples + 1;
     let probs: Float32Array;
     try {

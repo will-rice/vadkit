@@ -23,6 +23,14 @@ export function createSession(
     : ort.InferenceSession.create(model, sessionOptions);
 }
 
+/** A float32 output tensor's data; throws if the model produced another type. */
+export function float32Data(tensor: ort.Tensor): Float32Array {
+  if (!(tensor.data instanceof Float32Array)) {
+    throw new Error(`expected a float32 tensor, got ${tensor.type}`);
+  }
+  return tensor.data;
+}
+
 /** Run inference, serialized across every ONNX-backed provider. */
 export function runInference(
   session: ort.InferenceSession,

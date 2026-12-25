@@ -17,8 +17,7 @@ jobs:
       - run: npm ci
       # tests/browser runs in real Chromium (AudioWorklet capture path).
       - run: npx playwright install --with-deps chromium
-      - run: npm run format:check
-      - run: npm run lint
+      - run: npm run check
       - run: npm run typecheck
       - run: npm run coverage
       - run: npm run build

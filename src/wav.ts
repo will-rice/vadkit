@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/noMagicNumbers: byte offsets and field values of the fixed 44-byte WAV header
 import { SAMPLE_RATE } from "#types.ts";
 
 /**
